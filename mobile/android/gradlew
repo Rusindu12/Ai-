@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+#
+# NOVA AI — self-bootstrapping Gradle wrapper.
+# Downloads the Gradle distribution (gradle-8.0) on first run and executes it.
+# No separate gradle-wrapper.jar required.
+set -euo pipefail
+
+APP_NAME="NOVA AI"
+GRADLE_VERSION="8.0"
+DEFAULT_JVM_OPTS=""
+
+# Resolve script directory
+APP_HOME=$( cd "${BASH_SOURCE[0]%/*}" && pwd )
+
+# JVM selection
+if [ -n "${JAVA_HOME:-}" ]; then
+  JAVA_EXE="$JAVA_HOME/bin/java"
+else
+  JAVA_EXE=java
+fi
+
+# Gradle distribution cache location
+GRADLE_USER_HOME="${GRADLE_USER_HOME:-$HOME/.gradle}"
+WRAPPER_DIST="$GRADLE_USER_HOME/wrapper/dists/gradle-$GRADLE_VERSION-bin"
+GRADLE_HOME="$WRAPPER_DIST/gradle-$GRADLE_VERSION"
+GRADLE_BIN="$GRADLE_HOME/bin/gradle"
+
+download_and_install() {
+  mkdir -p "$WRAPPER_DIST"
+  local zipfile="$WRAPPER_DIST/gradle-$GRADLE_VERSION-bin.zip"
+  if [ ! -f "$zipfile" ]; then
+    echo "Downloading Gradle $GRADLE_VERSION ..."
+    if command -v curl >/dev/null 2>&1; then
+      curl -fsSL "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip" -o "$zipfile"
+    elif command -v wget >/dev/null 2>&1; then
+      wget -q "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip" -O "$zipfile"
+    else
+      echo "ERROR: neither curl nor wget is available" >&2
+      exit 1
+    fi
+  fi
+  # Extract using python3 (always available on the runner) to avoid unzip dependency
+  python3 - "$zipfile" "$WRAPPER_DIST" <<'PY'
+import sys, zipfile
+zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])
+PY
+  chmod +x "$GRADLE_BIN"
+}
+
+if [ ! -x "$GRADLE_BIN" ]; then
+  download_and_install
+fi
+
+exec "$JAVA_EXE" $DEFAULT_JVM_OPTS -jar "$GRADLE_HOME/lib/gradle-launcher-8.0.jar" "$@"

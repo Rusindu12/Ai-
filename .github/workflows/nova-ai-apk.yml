@@ -56,15 +56,6 @@ jobs:
       - name: Flutter precache
         run: flutter precache --android
 
-      - name: Generate Gradle wrapper
-        run: |
-          cd mobile/android
-          curl -fsSL https://services.gradle.org/distributions/gradle-8.0-bin.zip -o /tmp/gradle.zip
-          unzip -q /tmp/gradle.zip -d /tmp
-          /tmp/gradle-8.0/bin/gradle wrapper --gradle-version 8.0
-          chmod +x gradlew
-          ls -la gradlew gradle/wrapper/
-
       - name: Create release signing keystore
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || 'nova_ai_keystore' }}
