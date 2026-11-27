@@ -1,0 +1,86 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:nova_ai/providers/auth_provider.dart';
+import 'package:nova_ai/theme/app_theme.dart';
+import 'package:nova_ai/screens/register_screen.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _email = TextEditingController();
+  final _pass = TextEditingController();
+  bool _loading = false;
+
+  Future<void> _submit() async {
+    final auth = context.read<AuthProvider>();
+    setState(() => _loading = true);
+    final ok = await auth.login(_email.text.trim(), _pass.text.trim());
+    setState(() => _loading = false);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(auth.error ?? 'Login failed')));
+    } else if (mounted) {
+      Navigator.pushReplacementNamed(context, '/dashboard');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset('assets/nova_logo.png', width: 96, height: 96),
+              const SizedBox(height: 16),
+              const Text('NOVA AI', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: AppTheme.novaPrimary, letterSpacing: 1)),
+              const Text('Sign in to your account', style: TextStyle(fontSize: 16, color: Colors.grey)),
+              const SizedBox(height: 40),
+              _input('Email', Icons.email_outlined, _email, false),
+              const SizedBox(height: 16),
+              _input('Password', Icons.lock_outline, _pass, true),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: _loading ? null : _submit,
+                  child: _loading ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Sign in', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text('No account? ', style: TextStyle(color: Colors.grey)),
+                  TextButton(onPressed: () => Navigator.pushNamed(context, '/register'), child: const Text('Create account', style: TextStyle(color: AppTheme.novaPrimary, fontWeight: FontWeight.bold))),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _input(String label, IconData icon, TextEditingController c, bool secret) {
+    return TextField(
+      controller: c,
+      obscureText: secret,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon, color: Colors.grey),
+        filled: true,
+        fillColor: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF111827) : Colors.white,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+}

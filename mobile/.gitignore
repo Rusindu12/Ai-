@@ -1,0 +1,12 @@
+/.dart_tool/
+/build/
+/.flutter-plugins
+/.flutter-plugins-dependencies
+*.imap
+.idea/
+.DS_Store
+*.log
+/local.properties
+**/key.jks
+**/*.jks
+android/app/key.properties

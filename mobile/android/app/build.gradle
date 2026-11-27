@@ -1,0 +1,65 @@
+def localProperties = new File(rootProject.projectDir, 'local.properties')
+def properties = new Properties()
+if (localProperties.exists()) {
+    localProperties.withReader('UTF-8') { reader -> properties.load(reader) }
+}
+def flutterRoot = properties.getProperty('flutter.sdk') ?: System.env.FLUTTER_ROOT
+if (flutterRoot == null) {
+    throw new GradleException("Flutter SDK not found. Define local.properties or FLUTTER_ROOT.")
+}
+apply from: "$flutterRoot/packages/flutter_tools/gradle/flutter.gradle"
+
+def keystoreFile = rootProject.file('app/key.jks')
+def keystorePassword = System.env.KEYSTORE_PASSWORD ?: ''
+def keyPassword = System.env.KEY_PASSWORD ?: ''
+def keyAlias = System.env.KEY_ALIAS ?: 'upload'
+
+def versionName = '1.0.0'
+def versionCode = 1
+
+android {
+    namespace 'com.nova_ai.app'
+    compileSdkVersion flutter.compileSdkVersion
+    ndkVersion flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
+    }
+    defaultConfig {
+        applicationId 'com.nova_ai.app'
+        minSdkVersion flutter.minSdkVersion
+        targetSdkVersion flutter.targetSdkVersion
+        versionCode versionCode
+        versionName versionName
+    }
+    signingConfigs {
+        release {
+            storeFile keystoreFile
+            storePassword keystorePassword
+            keyAlias keyAlias
+            keyPassword keyPassword
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled true
+            useProguard true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            signingConfig signingConfigs.debug
+        }
+    }
+}
+
+dependencies {
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
+}

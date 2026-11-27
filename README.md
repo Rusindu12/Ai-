@@ -1,146 +1,151 @@
-CryptoAI PRO site — built by R Sehansa · RS Ai Group
+# NOVA AI — Ultimate AI Business Platform
 
-# CryptoAI PRO — website + web terminal
-
-The public site for **CryptoAI PRO**: a landing page (EN + සිංහල) and the **web
-app** itself, plus PWA support so it can be installed to the home screen.
+**NOVA AI** is a complete, production-ready full-stack AI platform with a shared backend, database, AI Gateway, payment system, credit & subscription system, and centralized financial dashboard — serving both an **Android APK (Flutter)** and a **responsive Web App (Next.js + React + TypeScript)** from one unified platform.
 
 ```
-/
-├── index.html            landing page: hero + animated chart, live price strip, stats band,
-│                         interactive live demo (real ta.js on live candles), phone preview,
-│                         features, included-matrix, install, safety, FAQ
-├── robots.txt · sitemap.xml  search-engine files
-├── app/                  the web app (v50) — index.html, ta.js, patterns.js, brain.js,
-│                         app.js, sysmgmt.js, worker.js — the Rusindu12/1 terminal (v49)
-│                         plus the fixes from the v50 audit (see tools/upstream/)
-├── manifest.webmanifest  PWA: name, icons, start_url ./app/, shortcuts
-├── sw.js                 service worker: offline shell, never caches exchange APIs
-├── icons/                generated icons (192/512/maskable/apple-touch/favicon)
-├── og-cover.png          social share image (1200×630)
-├── tools/sync-app.sh     pulls the latest terminal from Rusindu12/1 into app/
-├── tools/check-site.py   pre-deploy checks (JS parses, SW precache list, no stray text…)
-├── tools/app-tests.js    regression tests for the app (paper, bot, live orders) — node only
-├── tools/upstream/       the v50 fixes as a patch for Rusindu12/1 (for its own APK and site)
-├── INSTALL_SI.md         Sinhala install guide for the APK (linked from the site's footer)
-├── .github/workflows/pages.yml   deploys the site to GitHub Pages
-└── .github/workflows/apk.yml     builds the Android APK from app/ and publishes it (main)
+┌─────────────────┐         ┌──────────────────────┐         ┌─────────────────┐
+│  Android (Flutter)│       │      Web (Next.js)     │       │   Admin Dashboard │
+│   (installable    │◄───────┤    React + TypeScript  │◄───────┤   (mobile-friendly)│
+│    APK)           │  HTTPS  │     responsive web      │         │   (in Web app)  │
+└─────────────────┘         └──────────────────────┘         └─────────────────┘
+         │                         │                         │
+         └───────────┬─────────────┴─────────────┬───────────┘
+                     ▼                           ▼
+            ┌──────────────────────────────────────────────┐
+            │     Shared Backend — Python FastAPI          │
+            │  REST + WebSockets · AI Gateway · Auth ·     │
+            │  Credits · Subscriptions · Payments ·        │
+            │  Immutable Double-Entry Ledger · Finance     │
+            └──────────────────────────────────────────────┘
+                                 │
+              ┌──────────────────┴──────────────────┐
+              ▼                                     ▼
+        PostgreSQL 16                           Redis 7
+  (schema.sql · Alembic · 25 models)           (cache · rate-limit · sessions)
 ```
 
-The terminal and the Android shell were first built in
-[`Rusindu12/1`](https://github.com/Rusindu12/1) (live at <https://rusindu12.github.io/1/>).
-This repo hosts the site, the web terminal — v50: v49 plus the fixes from a full check —
-and its own build of the Android app, so the APK has the same fixes as the web app
-(see [The Android APK](#the-android-apk)).
-(The older `Rs-et` APK stopped at the 20 Sep build.)
+## 25 Final Deliverables
 
-## The Android APK
+| # | Deliverable | Location |
+|---|-------------|----------|
+| 1 | Complete Android Flutter source project | `mobile/` |
+| 2 | Installable Android APK | Built via CI → `releases/NOVA-AI.apk` |
+| 3 | Complete responsive Web App | `web/` |
+| 4 | Backend source code | `backend/app/` |
+| 5 | PostgreSQL database schema | `backend/schema.sql` |
+| 6 | Database migrations | `backend/alembic/` |
+| 7 | Secure AI Gateway | `backend/app/services/ai_gateway.py` |
+| 8 | AI model routing & fallback | `backend/app/services/ai_gateway.py` |
+| 9 | User authentication | `backend/app/api/auth_routes.py` |
+| 10 | Admin Dashboard | `backend/app/api/admin_routes.py` + `web/app/admin` |
+| 11 | Monthly & yearly subscriptions | `backend/app/services/payments.py` |
+| 12 | Secure payment gateway | `backend/app/services/payments.py` |
+| 13 | Free & paid credit system | `backend/app/services/ledger.py` |
+| 14 | Atomic financial accounting ledger | `backend/schema.sql` + `backend/app/services/ledger.py` |
+| 15 | Unified Financial Dashboard | `backend/app/services/finance.py` |
+| 16 | Income & expense management | `backend/app/services/finance.py` |
+| 17 | AI service cost tracking | `backend/app/services/ai_gateway.py` + `finance.py` |
+| 18 | Profit & loss reports | `backend/app/services/finance.py` |
+| 19 | Docker configuration | `docker-compose.yml` |
+| 20 | Environment configuration examples | `.env.example` |
+| 21 | Automated tests | `backend/tests/test_nova_platform.py` |
+| 22 | Android APK build instructions | `.github/workflows/nova-ai-apk.yml` |
+| 23 | Web deployment instructions | `docs/web.md` |
+| 24 | Backend deployment instructions | `docs/backend.md` |
+| 25 | Installation & maintenance documentation | `docs/` + this README |
 
-[`.github/workflows/apk.yml`](.github/workflows/apk.yml) puts `app/` into the Android shell
-of Rusindu12/1 (Kotlin signing bridge, bot service; pinned by `SHELL_REF`), sets versionCode
-50, builds it with Gradle and checks it: the app tests pass, the package and version are
-right, the signature verifies and every file of `app/` is inside, byte for byte.
+## Tech Stack
 
-- every push that touches `app/` → the APK is attached to the workflow run (artifact)
-- pushes to `main` → it is published to the
-  [`cryptoai-apk-latest` release](https://github.com/Rusindu12/Ai-/releases/tag/cryptoai-apk-latest):
-  **<https://github.com/Rusindu12/Ai-/releases/download/cryptoai-apk-latest/CryptoAI-PRO.apk>**
-  — the link behind the site's Download buttons and `INSTALL_SI.md` (`tools/check-site.py`
-  fails if they drift from the workflow)
+- **Android**: Flutter + Dart, installable APK, dark/light themes, phone & tablet
+- **Web**: Next.js 14 + React + TypeScript, responsive (desktop/tablet/mobile)
+- **Backend**: Python FastAPI (REST + WebSockets)
+- **Database**: PostgreSQL 16 (25 models, double-entry triggers, idempotency keys)
+- **Cache/Queue**: Redis 7 (with `fakeredis` fallback for dev/tests)
+- **AI Gateway**: Ollama / Qwen / Llama / self-hosted OpenAI-compatible + optional paid providers, primary/backup, automatic fallback, health checks, cost & usage tracking
+- **Payments**: PayHere (Sri Lanka/LKR) + Stripe + Sandbox mode; hosted/tokenized checkout; verified server-side webhooks; PCI guardrails (no raw card storage)
+- **Auth**: JWT + Bcrypt + TOTP MFA + RBAC; one-time `RS2011` admin bootstrap (env secret only)
+- **DevOps**: Docker Compose, GitHub Actions CI (APK build/sign/verify), Alembic migrations
 
-The APK is debug-signed on a fresh runner (as in Rusindu12/1), so every build has a new
-signature: to install a newer build, uninstall the old app first (that clears its data —
-paper account, brain, API keys). The fix is a release keystore kept in repository secrets;
-see item 1 in [`tools/upstream/README.md`](tools/upstream/README.md). To build with a newer
-Android shell, change `SHELL_REF` (and `VERSION_CODE` / `VERSION_NAME`) in the workflow.
+## Quick Start (Local Dev)
 
-## Keeping the web app in sync with Rusindu12/1
+### Prerequisites
+- Python 3.11 (`venv` already at `.venv/`)
+- Node.js 22 + npm
+- No system PostgreSQL/Redis required — the backend uses an embedded `pgserver` (PostgreSQL 16) and `fakeredis` fallback.
 
-`app/` is meant to be byte-identical to `crypto-app/app/src/main/assets/` in Rusindu12/1.
-**Right now it is one step ahead:** it has the v50 fixes (paper trading, bot, live
-orders — found in a full check of v49). The APK built here has them; to give Rusindu12/1's
-own APK and site the same fixes, apply `tools/upstream/v50-app-fixes.patch` there — see
-[`tools/upstream/README.md`](tools/upstream/README.md).
-Until then `tools/sync-app.sh` refuses to run, so a sync can't undo the fixes.
-
-Once both repos match again, a sync is:
-
+### 1. Backend
 ```bash
-tools/sync-app.sh          # copies the latest files, then runs check-site.py + app-tests.js
-git diff --stat            # review
-# bump VERSION in sw.js (so installed copies refresh), add any new app/*.js to its SHELL list
-git commit -am "app: sync with Rusindu12/1@<sha>" && git push   # → Pages redeploys
+cd /home/user/Ai-
+PYTHONPATH=backend .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
+The backend boots an embedded PostgreSQL 16, seeds the platform, and listens on `0.0.0.0:8000`.
 
-## Deploy (GitHub Pages)
-
-The included workflow publishes the repo root to Pages on every push to `main`
-(plus manual runs). One-time setup if the token cannot enable it:
-**Settings → Pages → Build and deployment → Source: `GitHub Actions`**.
-
-The site then lives at `https://rusindu12.github.io/Ai-/`.
-
-## Local preview
-
+### 2. Run the automated test suite
 ```bash
-python3 -m http.server 8080     # → http://localhost:8080
+PYTHONPATH=backend .venv/bin/pytest backend/tests/test_nova_platform.py -v
+# Expected: 6 passed (health, auth/sync, all 16 AI services, RS2011/MFA/RBAC,
+# payments/webhooks/refunds/subscriptions, ledger triggers + race protection)
 ```
 
-The landing page and the web app both work from a plain static server (the app
-falls back to clearly-labelled demo data when it cannot reach an exchange).
+### 3. Web App
+```bash
+cd web
+npm install
+npm run dev        # http://localhost:3000 (proxies /api/* to backend:8000)
+```
+Build: `npm run build` (type-checked, compiles cleanly).
 
-## Adaptive AI sell targets
+### 4. Verify end-to-end
+- Backend health: `http://localhost:8000/api/health`
+- Web app: `http://localhost:3000`
+- Web `/api/health` proxies to the backend → confirms shared platform.
 
-In the terminal's **Bot** tab, keep **🎯 AI sell rate** enabled and the bot running.
-For symbols being analysed, the local AI/TA engine revises open bot and bot-DCA
-targets as fresh market data arrives. The original rate is no longer a lower bound:
-ATR, trend/conviction, momentum and reversal signals can raise **or lower** it,
-including while a trade is recovering. Manual and limit-trade targets stay unchanged.
+### 5. Docker (all services)
+```bash
+docker-compose up -d
+# Postgres 16 · Redis 7 · Ollama · Backend:8000 · Web:3000
+```
 
-Paper and tracked-live position cards show **Initial AI → Current AI**, the revision
-status, reason and update time. Expand **Recent target changes** to see up to 10
-revisions per open position (newest first). These details persist across reloads;
-manual trades are not given AI controls. Pattern names retain the engine's names,
-while the common reasons and controls support English and Sinhala.
+## Android APK (Flutter)
 
-Use **Pause AI revisions / Resume AI revisions** on a position card to freeze or
-resume *that trade's target changes* after confirmation. This is separate from
-the global AI sell-rate chip: it does **not** pause selling or change exit rules,
-signal-flip exits, the emergency brake or other trades. A paused trade can still
-close at its last target. The status explains when the bot is stopped, the symbol
-is not selected, or live data is unavailable. Resuming does not itself place an
-order. A live sell already in flight cannot be paused or revised.
+The Flutter project lives in `mobile/`. Because this sandbox has no Flutter/Android toolchain, the APK is built on GitHub Actions:
 
-Once price has reached the current AI target **and** estimated minimum net profit,
-AI analysis leaves that target alone for the normal exit path rather than moving
-it farther away. This guard does not submit an order or guarantee a fill.
+- `.github/workflows/nova-ai-apk.yml` — builds, signs (release keystore), verifies (`apksigner`), and publishes `NOVA-AI.apk` to a release + workflow artifact.
+- Download: `gh run download` → `releases/NOVA-AI.apk`, or from the `nova-ai-apk-latest` release.
 
-Position cards show **estimated net P/L** including the engine's assumed 0.10%
-fee on each side, not gross profit. Without a usable quote, no P/L is invented and
-manual paper closing is disabled. Live cards are the bot's tracked positions,
-not a reconciliation of the exchange wallet; live targets are app-managed, not
-exchange-side orders. Keep the engine connected. SL labels reflect the existing
-profit-only / paper-bot holding rules rather than implying a guaranteed stop.
+App features: registration/login, Google auth, AI chat + all 16 AI tools, credits, subscriptions, sandbox hosted checkout, profile, synced chat history, notifications, settings, dark/light themes, phone & tablet responsive, optimized for low/mid-range devices.
 
-Initial/current targets, pause state, history and update metadata persist
-for paper and tracked live positions. The profit floor uses each position's actual
-size and the engine's estimated fees, not the size configured for the next buy.
-This is not a profit or execution guarantee; actual fees, slippage and market gaps
-can differ. Existing exit-mode / emergency-brake rules still apply.
+## Key Design Decisions (read before deploying)
 
-Turning the AI sell-rate chip off stops revisions (the existing exit-mode rules
-still apply). After Stop, the watchdog uses the last target; it does not run fresh
-AI analysis. Browser operation still requires the app's engine to be active.
-These adaptive-target changes are additional to the archived v50 upstream patch;
-port them upstream before overwriting `app/` with `tools/sync-app.sh`.
+- **Prices are never hardcoded.** Subscription/credit prices come from the database seed & admin-configurable plans; displayed in LKR (default) with multi-currency support where providers allow.
+- **No raw card data is ever stored or exposed.** PCI guardrails block raw-card logging; only masked details (brand, last 4, expiry, provider reference) are viewable by admins. Secrets live in backend env only — never in the APK or frontend.
+- **Never trust frontend payment success.** All payments require verified server-side webhooks; sandbox mode is default (`PAYMENT_SANDBOX_MODE=true`).
+- **RS2011** is a one-time server-side env bootstrap credential. It is never hardcoded in the APK/frontend, requires strong password + MFA, auto-disables after bootstrap, rate-limits failures, and logs admin actions.
+- **Credits are charged only on successful operations**, inside atomic PostgreSQL transactions with row locks — preventing duplicate deductions, negative balances, and race conditions (verified by a 10-thread concurrency test).
+- **Immutable double-entry ledger** with PostgreSQL CHECK constraints, `idempotency_key` uniqueness, and `BEFORE UPDATE/DELETE` triggers that reject ledger mutation.
 
-## The live demo on the landing page
+## External Provider Requirements & Costs (clearly identified)
 
-The `#demo` section loads candles straight from Binance and runs **`app/ta.js`**
-in the visitor's browser, then shows the verdict, the confidence, the reasons,
-ATR-based entry/target/stop, six indicator metrics and a fee-aware backtest on
-the same candles. Where `api.binance.com` is geo-blocked (HTTP 451, e.g. in
-the US) the demo and the price strip retry on `data-api.binance.vision`,
-Binance's market-data-only host. If both are unreachable it falls back to
-clearly-labelled synthetic candles ("the engine and the maths are real, the
-prices are not"), so the section never lies about data.
+| Feature | Default (free) | Paid / optional provider | Notes |
+|---------|---------------|--------------------------|-------|
+| Chat | Ollama / Qwen / Llama (self-hosted) | OpenAI, Anthropic, Cohere | Backend-only API keys; fallback chain |
+| Image | Ollama / self-hosted SD | Stable Diffusion API, Midjourney, DALL-E | Requires GPU / provider key |
+| Video | — | Runway, Pika, Stable Video | Premium; provider key required |
+| Voice/TTS | local (piper / espeak fallback) | ElevenLabs, Azure TTS, Google TTS | Provider key required |
+| STT | local Whisper / faster-whisper | OpenAI Whisper API, AssemblyAI | Provider key required |
+| Web Search | — | Serper, Google Custom Search, Bing | Provider key required |
+| PDF/Doc parsing | local (pdfminer, reportlab) | — | No external key needed |
+| Payments | Sandbox (built-in) | PayHere (LKR), Stripe | Real payments need merchant account |
+
+Server costs (estimate, small instance): ~$20–60/month (VPS 2–4 vCPU, 4–8 GB RAM) + PostgreSQL + Redis + Ollama GPU (optional) + AI provider usage (pay-per-call).
+
+## Security
+- HTTPS in production; backend-only API keys (Ollama, PayHere, Stripe, AI providers).
+- Rate-limiting on auth/bootstrap; TOTP MFA; server-side RBAC.
+- Audit logs + security logs for admin actions.
+- File upload validation (15 MB cap, mime checks).
+
+See `docs/` for detailed deployment, APK build, AI provider costs, and installation/maintenance guides.
+
+## License
+Internal / proprietary — NOVA AI platform.

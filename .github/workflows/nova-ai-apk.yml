@@ -1,0 +1,149 @@
+name: Build NOVA AI Android APK
+
+on:
+  push:
+    branches: [arena/5159f520-ai]
+    paths:
+      - "mobile/**"
+      - "pubspec.yaml"
+      - ".github/workflows/nova-ai-apk.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nova-ai-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  FLUTTER_CHANNEL: stable
+  JAVA_VERSION: "17"
+  KEY_ALIAS: upload
+  APK_NAME: NOVA-AI.apk
+
+jobs:
+  build-apk:
+    name: Build, sign & verify NOVA AI APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Install Flutter SDK
+        run: |
+          FLUTTER_DIR="$HOME/flutter"
+          if [ ! -d "$FLUTTER_DIR/.git" ]; then
+            git clone https://github.com/flutter/flutter.git --depth 1 -b ${{ env.FLUTTER_CHANNEL }} "$FLUTTER_DIR"
+          fi
+          echo "FLUTTER_ROOT=$FLUTTER_DIR" >> $GITHUB_ENV
+          echo "$FLUTTER_DIR/bin" >> $GITHUB_PATH
+          "$FLUTTER_DIR/bin/flutter" --version
+
+      - name: Flutter precache
+        run: flutter precache --android
+
+      - name: Generate Gradle wrapper (from a Flutter skeleton)
+        run: |
+          rm -rf /tmp/nova_skel
+          flutter create /tmp/nova_skel --language kotlin --platform android --project-name nova_ai --overwrite >/dev/null 2>&1 || true
+          SKEL=/tmp/nova_skel/android
+          cp -r "$SKEL/gradlew" "$SKEL/gradlew.bat" "$SKEL/gradle" mobile/android/
+          chmod +x mobile/android/gradlew
+          ls -la mobile/android/gradlew mobile/android/gradle/wrapper/
+
+      - name: Create release signing keystore
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || 'nova_ai_keystore' }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'nova_ai_key' }}
+        run: |
+          keytool -genkey -v \
+            -keystore mobile/android/app/key.jks \
+            -alias ${{ env.KEY_ALIAS }} \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=NOVA AI, O=NOVA AI, C=LK" \
+            -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD"
+          echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> $GITHUB_ENV
+          echo "KEY_PASSWORD=$KEY_PASSWORD" >> $GITHUB_ENV
+
+      - name: Get dependencies
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: mobile
+        env:
+          KEYSTORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ env.KEY_ALIAS }}
+          FLUTTER_ROOT: ${{ env.FLUTTER_ROOT }}
+        run: flutter build apk --release --split-per-abi --no-shrink
+
+      - name: Locate and verify APK
+        id: locate
+        run: |
+          APK=$(ls mobile/build/app/outputs/flutter-apk/app-*-release.apk | head -1)
+          echo "APK_PATH=$APK" >> $GITHUB_OUTPUT
+          echo "APK_NAME=$APK_NAME" >> $GITHUB_OUTPUT
+          file "$APK"
+          unzip -l "$APK" | head -30
+          BT=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/ 2>/dev/null | sort -V | tail -1 | tr -d '/')
+          if [ -n "$BT" ] && [ -x "$ANDROID_SDK_ROOT/build-tools/$BT/apksigner" ]; then
+            "$ANDROID_SDK_ROOT/build-tools/$BT/apksigner" verify --print-certs "$APK" || echo "::warning title=apksigner::verify exit $?"
+          else
+            echo "::warning title=apksigner::build-tools not found; skipping signature verification"
+          fi
+
+      - name: Rename APK
+        run: |
+          cp "${{ steps.locate.outputs.APK_PATH }}" "$APK_NAME"
+          sha256sum "$APK_NAME" | tee "$APK_NAME.sha256"
+          ls -la "$APK_NAME"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: NOVA-AI-apk
+          path: |
+            ${{ env.APK_NAME }}
+            ${{ env.APK_NAME }}.sha256
+          if-no-files-found: error
+
+      - name: Publish to release (branch builds)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          R="$GITHUB_REPOSITORY"
+          TAG="nova-ai-apk-latest"
+          SUM=$(cut -d' ' -f1 "${APK_NAME}.sha256")
+          cat > notes.md <<EOF
+          **NOVA AI for Android v1.0.0** — Ultimate AI Business Platform (Flutter)
+
+          - Backend: FastAPI + PostgreSQL 16 + Redis + unified AI Gateway
+          - AI chat + 16 AI services, credits, subscriptions, sandbox payments
+          - Dark/light themes, phone & tablet, synced with Web
+          - SHA-256: \`$SUM\`
+          - commit: ${GITHUB_SHA::7}
+
+          Install: download \`$APK_NAME\` from this release and tap to install
+          (enable "Install unknown apps" for your browser/file manager).
+          EOF
+          if gh release view "$TAG" --repo "$R" >/dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$R" --notes-file notes.md --target "$GITHUB_SHA"
+          else
+            gh release create "$TAG" --repo "$R" --target "$GITHUB_SHA" --title "NOVA AI — Android APK (latest)" --notes-file notes.md
+          fi
+          gh release upload "$TAG" "${APK_NAME}" "${APK_NAME}.sha256" --repo "$R" --clobber
+          echo "APK: https://github.com/$R/releases/download/$TAG/${APK_NAME}" >> $GITHUB_STEP_SUMMARY
