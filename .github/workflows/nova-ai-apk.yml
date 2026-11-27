@@ -72,7 +72,14 @@ jobs:
 
       - name: Get dependencies
         working-directory: mobile
-        run: flutter pub get
+        run: |
+          for i in 1 2 3; do
+            flutter pub get && exit 0
+            echo "pub get attempt $i failed, retrying..."
+            sleep 15
+          done
+          echo "flutter pub get failed after 3 attempts" >&2
+          exit 1
 
       - name: Build release APK
         working-directory: mobile
