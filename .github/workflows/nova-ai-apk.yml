@@ -56,14 +56,14 @@ jobs:
       - name: Flutter precache
         run: flutter precache --android
 
-      - name: Generate Gradle wrapper (from a Flutter skeleton)
+      - name: Generate Gradle wrapper
         run: |
-          rm -rf /tmp/nova_skel
-          flutter create /tmp/nova_skel --language kotlin --platform android --project-name nova_ai --overwrite >/dev/null 2>&1 || true
-          SKEL=/tmp/nova_skel/android
-          cp -r "$SKEL/gradlew" "$SKEL/gradlew.bat" "$SKEL/gradle" mobile/android/
-          chmod +x mobile/android/gradlew
-          ls -la mobile/android/gradlew mobile/android/gradle/wrapper/
+          cd mobile/android
+          curl -fsSL https://services.gradle.org/distributions/gradle-8.0-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          /tmp/gradle-8.0/bin/gradle wrapper --gradle-version 8.0
+          chmod +x gradlew
+          ls -la gradlew gradle/wrapper/
 
       - name: Create release signing keystore
         env:
