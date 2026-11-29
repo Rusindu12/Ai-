@@ -4,9 +4,7 @@ on:
   push:
     branches: [arena/5159f520-ai]
     paths:
-      - "mobile/**"
-      - "pubspec.yaml"
-      - ".github/workflows/nova-ai-apk.yml"
+      - ".github/workflows/test-old.yml"
   workflow_dispatch: {}
 
 permissions:
