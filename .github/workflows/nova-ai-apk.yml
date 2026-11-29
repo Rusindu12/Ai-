@@ -72,6 +72,15 @@ jobs:
           echo "FLUTTER_SOURCE=$FLUTTER_DIR" >> $GITHUB_ENV
           cat android/local.properties
 
+      - name: Debug Flutter environment
+        working-directory: mobile/android
+        run: |
+          echo "FLUTTER_ROOT=$FLUTTER_ROOT"
+          echo "FLUTTER_SOURCE=$FLUTTER_SOURCE"
+          cat local.properties 2>/dev/null || echo "local.properties not found"
+          which flutter
+          flutter --version 2>&1 | head -3
+
       - name: Build release APK
         working-directory: mobile/android
         env:
