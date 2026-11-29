@@ -2,7 +2,6 @@ buildscript {
     ext.kotlin_version = '1.8.20'
     repositories {
         maven { url 'https://maven.google.com/' }
-        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
         mavenCentral()
     }
     dependencies {
@@ -14,7 +13,6 @@ buildscript {
 allprojects {
     repositories {
         maven { url 'https://maven.google.com/' }
-        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
         mavenCentral()
     }
 }
