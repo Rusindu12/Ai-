@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nova_ai/theme/app_theme.dart';
+import 'package:nova_ai/main.dart';
 import 'package:nova_ai/router.dart';
 
 class LoginScreen extends StatefulWidget {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nova_ai/theme/app_theme.dart';
+import 'package:nova_ai/main.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
