@@ -68,18 +68,14 @@ jobs:
           FLUTTER_DIR="$(dirname "$(dirname "$(command -v flutter)")")"
           echo "flutter.sdk=$FLUTTER_DIR" > android/local.properties
           echo "flutter.source=$FLUTTER_DIR" >> android/local.properties
+          # Write gradle.properties so flutter.source is available as a Gradle property
+          echo "flutter.sdk=$FLUTTER_DIR" > android/gradle.properties
+          echo "flutter.source=$FLUTTER_DIR" >> android/gradle.properties
           echo "FLUTTER_ROOT=$FLUTTER_DIR" >> $GITHUB_ENV
           echo "FLUTTER_SOURCE=$FLUTTER_DIR" >> $GITHUB_ENV
           cat android/local.properties
-
-      - name: Debug Flutter environment
-        working-directory: mobile/android
-        run: |
-          echo "FLUTTER_ROOT=$FLUTTER_ROOT"
-          echo "FLUTTER_SOURCE=$FLUTTER_SOURCE"
-          cat local.properties 2>/dev/null || echo "local.properties not found"
-          which flutter
-          flutter --version 2>&1 | head -3
+          echo "---"
+          cat android/gradle.properties
 
       - name: Build release APK
         working-directory: mobile/android
