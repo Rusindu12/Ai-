@@ -82,7 +82,7 @@ jobs:
           EXIT_CODE=${PIPESTATUS[0]}
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::error::Flutter build APK failed with exit code $EXIT_CODE"
-            sed -n '150,400p' build.log 2>/dev/null | while IFS= read -r line; do
+            cat build.log 2>/dev/null | while IFS= read -r line; do
               echo "::error::${line}"
             done
           fi
