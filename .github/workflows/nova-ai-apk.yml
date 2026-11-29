@@ -78,13 +78,6 @@ jobs:
           echo "---"
           cat android/gradle.properties
 
-      - name: Configure Gradle repositories for CI
-        run: |
-          # Override Gradle repositories to avoid blocked Maven hosts
-          # dl.google.com (old google() Maven2) returns 404 for some artifacts
-          cp mobile/android/ci-init.gradle $HOME/.gradle/init.gradle
-          cat $HOME/.gradle/init.gradle
-
       - name: Build release APK
         working-directory: mobile
         env:
@@ -99,8 +92,8 @@ jobs:
           EXIT_CODE=${PIPESTATUS[0]}
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::error::Flutter build APK failed with exit code $EXIT_CODE"
-            # Extract only real Gradle build errors (skip startup/info lines)
-            grep -iE "FAILURE|Caused by|Could not|Cannot|What went wrong|Could not find|unknown property|MissingProperty|ExternalApiUsage" build.log 2>/dev/null | head -20 | while IFS= read -r line; do
+            # Extract all Gradle error lines from the build log
+            grep -iE "FAILURE|Caused by|Could not|Cannot|What went wrong|Could not find|unknown property|MissingProperty|ExternalApiUsage|Resource missing|HTTP|repository|Repository|download|Download" build.log 2>/dev/null | head -30 | while IFS= read -r line; do
               echo "::error::${line}"
             done
           fi
