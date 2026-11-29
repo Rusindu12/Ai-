@@ -92,7 +92,7 @@ jobs:
           EXIT_CODE=${PIPESTATUS[0]}
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::error::Flutter build APK failed with exit code $EXIT_CODE"
-            grep -iE "error:|Error:|Caused by|What went wrong|Could not|Cannot|failed|FAILED|exception|Must provide|source directory" build.log 2>/dev/null | head -30 | while IFS= read -r line; do
+            sed -n '/Running Gradle task/,/FAILURE/p' build.log 2>/dev/null | while IFS= read -r line; do
               echo "::error::${line}"
             done
           fi
