@@ -37,6 +37,9 @@ jobs:
           flutter-version: '3.19.0'
           channel: stable
 
+      - name: Accept Android SDK licenses
+        run: yes | flutter doctor --android-licenses || true
+
       - name: Create release signing keystore
         run: |
           keytool -genkey -v \
