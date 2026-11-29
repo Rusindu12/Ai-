@@ -82,7 +82,7 @@ jobs:
           EXIT_CODE=${PIPESTATUS[0]}
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::error::Flutter build APK failed with exit code $EXIT_CODE"
-            tail -100 build.log 2>/dev/null | while IFS= read -r line; do
+            grep -iE "could not|cannot|failed|error|exception|missing|not found|unable|timeout|network|connection|repository|maven|gradle-download|kotlin|android\.tools|AGP|plugin" build.log 2>/dev/null | grep -v "deprecated\|not required\|skipping\|apply script\|apply plugin" | head -30 | while IFS= read -r line; do
               echo "::error::${line}"
             done
           fi
