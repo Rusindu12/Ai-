@@ -92,9 +92,13 @@ jobs:
           EXIT_CODE=${PIPESTATUS[0]}
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::error::Flutter build APK failed with exit code $EXIT_CODE"
-            # Extract all Gradle error lines from the build log
-            grep -iE "FAILURE|Caused by|Could not|Cannot|What went wrong|Could not find|unknown property|MissingProperty|ExternalApiUsage|Resource missing|HTTP|repository|Repository|download|Download" build.log 2>/dev/null | head -30 | while IFS= read -r line; do
+            # Capture all Gradle error/exception lines and the last 40 lines of the log
+            grep -iE "exception|Error:|error:|FAILED|failed|timeout|Connection|404|403|500|Could not|Cannot|Resource missing|What went wrong|Caused by|Could not GET|Could not download|Unknown host|No such host|Network is|Connection refused|Connection reset|Unable to" build.log 2>/dev/null | head -40 | while IFS= read -r line; do
               echo "::error::${line}"
+            done
+            echo "::error::=== Last 40 lines of build log ==="
+            tail -40 build.log 2>/dev/null | while IFS= read -r line; do
+              echo "::error::LOG: ${line}"
             done
           fi
           exit $EXIT_CODE
