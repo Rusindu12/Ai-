@@ -43,18 +43,12 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
 
-      - name: Install Flutter SDK
-        run: |
-          FLUTTER_DIR="$HOME/flutter"
-          if [ ! -d "$FLUTTER_DIR/.git" ]; then
-            git clone https://github.com/flutter/flutter.git --depth 1 -b ${{ env.FLUTTER_CHANNEL }} "$FLUTTER_DIR"
-          fi
-          echo "FLUTTER_ROOT=$FLUTTER_DIR" >> $GITHUB_ENV
-          echo "$FLUTTER_DIR/bin" >> $GITHUB_PATH
-          "$FLUTTER_DIR/bin/flutter" --version
-
-      - name: Flutter precache
-        run: flutter precache --android
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.19.0'
+          channel: stable
+          cache: true
 
       - name: Create release signing keystore
         env:
@@ -71,7 +65,7 @@ jobs:
           echo "KEY_PASSWORD=$KEY_PASSWORD" >> $GITHUB_ENV
 
       - name: Accept Android SDK licenses
-        run: yes | "$FLUTTER_ROOT/bin/flutter" doctor --android-licenses || true
+        run: yes | flutter doctor --android-licenses || true
 
       - name: Get dependencies
         working-directory: mobile
@@ -90,7 +84,6 @@ jobs:
           KEYSTORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
           KEY_ALIAS: ${{ env.KEY_ALIAS }}
-          FLUTTER_ROOT: ${{ env.FLUTTER_ROOT }}
         run: flutter build apk --release
 
       - name: Locate and verify APK
