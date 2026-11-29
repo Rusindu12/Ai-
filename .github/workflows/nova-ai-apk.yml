@@ -87,7 +87,7 @@ jobs:
           echo "EXIT_CODE=$EXIT_CODE" >> $GITHUB_ENV
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::error::Flutter build APK failed with exit code $EXIT_CODE"
-            tail -150 build.log 2>/dev/null | while IFS= read -r line; do
+            sed -n '1300,1385p' build.log 2>/dev/null | while IFS= read -r line; do
               echo "::error::${line}"
             done
           fi
