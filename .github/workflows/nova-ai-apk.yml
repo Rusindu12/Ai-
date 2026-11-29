@@ -66,13 +66,14 @@ jobs:
         working-directory: mobile
         run: |
           FLUTTER_DIR="$(dirname "$(dirname "$(command -v flutter)")")"
+          PROJECT_DIR="$(pwd)"
           echo "flutter.sdk=$FLUTTER_DIR" > android/local.properties
-          echo "flutter.source=$FLUTTER_DIR" >> android/local.properties
+          echo "flutter.source=$PROJECT_DIR" >> android/local.properties
           # Write gradle.properties so flutter.source is available as a Gradle property
           echo "flutter.sdk=$FLUTTER_DIR" > android/gradle.properties
-          echo "flutter.source=$FLUTTER_DIR" >> android/gradle.properties
+          echo "flutter.source=$PROJECT_DIR" >> android/gradle.properties
           echo "FLUTTER_ROOT=$FLUTTER_DIR" >> $GITHUB_ENV
-          echo "FLUTTER_SOURCE=$FLUTTER_DIR" >> $GITHUB_ENV
+          echo "FLUTTER_SOURCE=$PROJECT_DIR" >> $GITHUB_ENV
           cat android/local.properties
           echo "---"
           cat android/gradle.properties
@@ -89,7 +90,7 @@ jobs:
           ./gradlew assembleRelease \
             -Pflutter.sdk=$FLUTTER_ROOT \
             -Pflutter.source=$FLUTTER_SOURCE \
-            -Pflutter.target=../lib/main.dart \
+            -Pflutter.target=lib/main.dart \
             -Pflutter.buildMode=release \
             --stacktrace 2>&1 | tee build.log
           EXIT_CODE=${PIPESTATUS[0]}
