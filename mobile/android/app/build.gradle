@@ -7,6 +7,9 @@ def flutterRoot = properties.getProperty('flutter.sdk') ?: System.env.FLUTTER_RO
 if (flutterRoot == null) {
     throw new GradleException("Flutter SDK not found. Define local.properties or FLUTTER_ROOT.")
 }
+// Flutter Gradle plugin requires flutter.source = Flutter project directory
+def flutterProjectDir = rootProject.parentFile
+System.setProperty('flutter.source', flutterProjectDir.absolutePath)
 apply plugin: 'com.android.application'
 apply from: "$flutterRoot/packages/flutter_tools/gradle/flutter.gradle"
 
