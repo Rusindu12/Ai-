@@ -1,0 +1,27 @@
+// CI init script: override all repositories to avoid blocked Maven hosts
+// dl.google.com (old google() Maven2) returns 404 for some artifacts
+// repo.maven.apache.org may be blocked by CI network restrictions
+// Only maven.google.com and mavenCentral() are configured here
+
+gradle.beforeProject { project ->
+    // Override buildscript repositories before project evaluation
+    def bsRepos = project.buildscript.repositories
+    bsRepos.clear()
+    bsRepos {
+        maven { url 'https://maven.google.com/' }
+        mavenCentral()
+    }
+}
+
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    // Override project repositories after all repositories have been declared
+    root.allprojects { p ->
+        def repos = p.repositories
+        repos.clear()
+        repos {
+            maven { url 'https://maven.google.com/' }
+            mavenCentral()
+        }
+    }
+}

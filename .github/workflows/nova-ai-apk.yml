@@ -78,19 +78,12 @@ jobs:
           echo "---"
           cat android/gradle.properties
 
-      - name: Diagnose runner environment
-        working-directory: mobile
+      - name: Configure Gradle repositories for CI
         run: |
-          echo "::error::=== RUNNER DIAGNOSTICS ==="
-          echo "::error::Gradle in PATH: $(which gradle 2>&1 || echo 'NOT FOUND')"
-          gradle --version 2>&1 | head -5 | while IFS= read -r line; do echo "::error::gradle: $line"; done || true
-          echo "::error::Gradle user home: $HOME/.gradle"
-          ls -la $HOME/.gradle/ 2>&1 | while IFS= read -r line; do echo "::error::gradle-home: $line"; done || true
-          ls -la $HOME/.gradle/caches/ 2>&1 | while IFS= read -r line; do echo "::error::gradle-cache: $line"; done || true
-          ls -la $HOME/.gradle/wrapper/dists/ 2>&1 | while IFS= read -r line; do echo "::error::gradle-dists: $line"; done || true
-          echo "::error::ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          ls -la $ANDROID_HOME 2>&1 | while IFS= read -r line; do echo "::error::android-home: $line"; done || true
-          ls -la $ANDROID_SDK_ROOT 2>&1 | while IFS= read -r line; do echo "::error::android-sdk: $line"; done || true
+          # Override Gradle repositories to avoid blocked Maven hosts
+          # dl.google.com (old google() Maven2) returns 404 for some artifacts
+          cp mobile/android/ci-init.gradle $HOME/.gradle/init.gradle
+          cat $HOME/.gradle/init.gradle
 
       - name: Build release APK
         working-directory: mobile
