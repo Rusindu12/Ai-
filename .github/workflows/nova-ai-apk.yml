@@ -70,15 +70,7 @@ jobs:
           echo "FLUTTER_ROOT=$FLUTTER_DIR" >> $GITHUB_ENV
           cat android/local.properties
 
-      - name: Flutter doctor
-        working-directory: mobile
-        run: flutter doctor -v
-
-      - name: Compile Dart to AOT snapshots
-        working-directory: mobile
-        run: flutter build aot --release --verbose 2>&1 | tee build-aot.log
-
-      - name: Build release APK (Gradle)
+      - name: Build release APK
         working-directory: mobile
         env:
           KEYSTORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
@@ -86,13 +78,44 @@ jobs:
           FLUTTER_ROOT: ${{ env.FLUTTER_ROOT }}
         run: |
           touch build.log
-          flutter build apk --release --verbose 2>&1 | tee build.log
+          flutter build apk --release 2>&1 | tee build.log
           EXIT_CODE=${PIPESTATUS[0]}
-          echo "EXIT_CODE=$EXIT_CODE" >> $GITHUB_ENV
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::error::Flutter build APK failed with exit code $EXIT_CODE"
-            grep -iE "exception|caused by|error:|Error:|Cannot|unable|No such|Missing|fail|FAIL|invalid|problem|Resource missing" build.log 2>/dev/null | head -30 | while IFS= read -r line; do
+            tail -50 build.log 2>/dev/null | while IFS= read -r line; do
               echo "::error::${line}"
             done
           fi
           exit $EXIT_CODE
+
+      - name: Upload build log (always)
+        if: always()
+        working-directory: mobile
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+
+      - name: Locate APK
+        id: locate
+        if: success()
+        run: |
+          APK=$(ls build/app/outputs/flutter-apk/app-release.apk | head -1)
+          echo "APK_PATH=$APK" >> $GITHUB_OUTPUT
+
+      - name: Rename APK
+        if: success()
+        run: |
+          cp "${{ steps.locate.outputs.APK_PATH }}" NOVA-AI.apk
+          sha256sum NOVA-AI.apk | tee NOVA-AI.apk.sha256
+
+      - name: Upload APK artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-AI-apk
+          path: |
+            NOVA-AI.apk
+            NOVA-AI.apk.sha256
+          if-no-files-found: error
