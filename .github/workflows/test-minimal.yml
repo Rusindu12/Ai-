@@ -71,8 +71,31 @@ jobs:
           touch build.log
           set -o pipefail && flutter build apk --release 2>&1 | tee build.log
 
+      - name: Upload build log (always)
+        if: always()
+        working-directory: mobile
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+
       - name: Locate APK
         id: locate
         run: |
           APK=$(ls build/app/outputs/flutter-apk/app-release.apk | head -1)
           echo "APK_PATH=$APK" >> $GITHUB_OUTPUT
+
+      - name: Rename APK
+        run: |
+          cp "${{ steps.locate.outputs.APK_PATH }}" NOVA-AI.apk
+          sha256sum NOVA-AI.apk | tee NOVA-AI.apk.sha256
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-AI-apk
+          path: |
+            NOVA-AI.apk
+            NOVA-AI.apk.sha256
+          if-no-files-found: error
