@@ -78,6 +78,22 @@ jobs:
           echo "---"
           cat android/gradle.properties
 
+      - name: Write Gradle init script for CI repositories
+        run: |
+          # Override ALL Gradle repositories to avoid blocked/deprecated Maven hosts
+          # dl.google.com (old google() Maven2) returns 404 for general Java libraries
+          # repo.maven.apache.org (Maven Central) is blocked on this CI runner
+          # maven.google.com is accessible for Android-specific dependencies
+          cat > $HOME/.gradle/init.gradle << 'INITEOF'
+          allprojects {
+              repositories {
+                  maven { url 'https://maven.google.com/' }
+                  mavenCentral()
+              }
+          }
+          INITEOF
+          cat $HOME/.gradle/init.gradle
+
       - name: Build release APK
         working-directory: mobile
         env:
