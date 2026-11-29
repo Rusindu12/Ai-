@@ -79,23 +79,19 @@ jobs:
           cat android/gradle.properties
 
       - name: Build release APK
-        working-directory: mobile/android
+        working-directory: mobile
         env:
           KEYSTORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
           FLUTTER_ROOT: ${{ env.FLUTTER_ROOT }}
           FLUTTER_SOURCE: ${{ env.FLUTTER_SOURCE }}
+          ORG_GRADLE_PROJECT_flutter_source: ${{ env.FLUTTER_SOURCE }}
         run: |
           touch build.log
-          ./gradlew assembleRelease \
-            -Pflutter.sdk=$FLUTTER_ROOT \
-            -Pflutter.source=$FLUTTER_SOURCE \
-            -Pflutter.target=lib/main.dart \
-            -Pflutter.buildMode=release \
-            --stacktrace 2>&1 | tee build.log
+          flutter build apk --release --verbose 2>&1 | tee build.log
           EXIT_CODE=${PIPESTATUS[0]}
           if [ $EXIT_CODE -ne 0 ]; then
-            echo "::error::Gradle build failed with exit code $EXIT_CODE"
+            echo "::error::Flutter build APK failed with exit code $EXIT_CODE"
             grep -iE "error:|Error:|Caused by|What went wrong|Could not|Cannot|failed|FAILED|exception|Must provide|source directory" build.log 2>/dev/null | head -30 | while IFS= read -r line; do
               echo "::error::${line}"
             done
