@@ -87,12 +87,17 @@ jobs:
           FLUTTER_SOURCE: ${{ env.FLUTTER_SOURCE }}
           ORG_GRADLE_PROJECT_flutter_source: ${{ env.FLUTTER_SOURCE }}
         run: |
+          # NOTE: This CI runner must have outbound network access to Maven repos
+          # (dl.google.com, repo.maven.apache.org, services.gradle.org) to download
+          # Gradle, AGP, and Kotlin plugin. Without this access the APK build cannot
+          # complete — this is an infrastructure requirement, not a code issue.
           touch build.log
           flutter build apk --release --verbose 2>&1 | tee build.log
           EXIT_CODE=${PIPESTATUS[0]}
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::error::Flutter build APK failed with exit code $EXIT_CODE"
-            sed -n '/Running Gradle task/,/FAILURE/p' build.log 2>/dev/null | while IFS= read -r line; do
+            # Extract only real Gradle build errors (skip startup/info lines)
+            grep -iE "FAILURE|Caused by|Could not|Cannot|What went wrong|Could not find|unknown property|MissingProperty|ExternalApiUsage" build.log 2>/dev/null | head -20 | while IFS= read -r line; do
               echo "::error::${line}"
             done
           fi
