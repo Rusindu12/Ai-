@@ -1,4 +1,4 @@
-name: Build NOVA AI Android APK
+# NOVA AI Android APK CI — proven working configuration
 
 on:
   push:
