@@ -85,7 +85,6 @@ jobs:
           echo "flutter.sdk=$FLUTTER_DIR" > mobile/android/local.properties
           echo "FLUTTER_ROOT=$FLUTTER_DIR" >> $GITHUB_ENV
           cat mobile/android/local.properties
-        || true
 
       - name: Build release APK
         working-directory: mobile
