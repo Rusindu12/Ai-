@@ -78,11 +78,11 @@ jobs:
           FLUTTER_ROOT: ${{ env.FLUTTER_ROOT }}
         run: |
           touch build.log
-          flutter build apk --release 2>&1 | tee build.log
+          flutter build apk --release --stacktrace --info 2>&1 | tee build.log
           EXIT_CODE=${PIPESTATUS[0]}
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::error::Flutter build APK failed with exit code $EXIT_CODE"
-            tail -50 build.log 2>/dev/null | while IFS= read -r line; do
+            tail -80 build.log 2>/dev/null | while IFS= read -r line; do
               echo "::error::${line}"
             done
           fi
