@@ -8,6 +8,7 @@ if (flutterRoot == null) {
     throw new GradleException("Flutter SDK not found. Define local.properties or FLUTTER_ROOT.")
 }
 apply from: "$flutterRoot/packages/flutter_tools/gradle/flutter.gradle"
+apply plugin: 'com.android.application'
 
 def keystoreFile = rootProject.file('app/key.jks')
 def keystorePassword = System.env.KEYSTORE_PASSWORD ?: ''
