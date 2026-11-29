@@ -1,0 +1,12 @@
+# NOVA AI ProGuard rules
+-keep class io.flutter.app.** { *; }
+-keep class io.flutter.plugin.** { *; }
+-keep class io.flutter.util.** { *; }
+-keep class io.flutter.view.** { *; }
+-keep class io.flutter.** { *; }
+-keep class io.flutter.plugins.** { *; }
+-dontnote io.flutter.embedding.android.FlutterImageView
+-dontnote io.flutter.embedding.android.FlutterView
+-dontwarn io.flutter.embedding.**
+-dontwarn io.flutter.plugins.**
+-dontwarn com.google.android.gms.**

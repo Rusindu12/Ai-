@@ -88,7 +88,7 @@ jobs:
           KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
           KEY_ALIAS: ${{ env.KEY_ALIAS }}
           FLUTTER_ROOT: ${{ env.FLUTTER_ROOT }}
-        run: flutter build apk --release --split-per-abi --no-shrink
+        run: flutter build apk --release --split-per-abi
 
       - name: Locate and verify APK
         id: locate
