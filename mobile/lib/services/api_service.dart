@@ -13,19 +13,19 @@ class ApiService {
     String? token,
   }) async {
     final uri = Uri.parse('$api$path');
-    final req = HttpClientRequest(await _client(), method, uri.host, uri.port);
-    req.headers.contentType = ContentType.json;
-    req.headers.addAll(uri.queryParameters.isEmpty ? {} : {});
-    if (token != null) req.headers.add('Authorization', 'Bearer $token');
-    if (body != null) req.add(utf8.encode(jsonEncode(body)));
-    final res = await req.close();
-    final bodyStr = await res.transform(utf8.decoder).join();
-    if (res.statusCode >= 400) {
+    final client = _client();
+    final request = await client.openUrl(method, uri);
+    request.headers.contentType = ContentType.json;
+    if (token != null) request.headers.add('Authorization', 'Bearer $token');
+    if (body != null) request.add(utf8.encode(jsonEncode(body)));
+    final response = await request.close();
+    final bodyStr = await response.transform(utf8.decoder).join();
+    if (response.statusCode >= 400) {
       try {
         final decoded = jsonDecode(bodyStr);
-        throw Exception(decoded['detail'] ?? decoded['message'] ?? 'Request failed (${res.statusCode})');
+        throw Exception(decoded['detail'] ?? decoded['message'] ?? 'Request failed (${response.statusCode})');
       } catch (_) {
-        throw Exception('Request failed (${res.statusCode})');
+        throw Exception('Request failed (${response.statusCode})');
       }
     }
     if (bodyStr.isEmpty) return <String, dynamic>{};

@@ -70,6 +70,9 @@ jobs:
           echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> $GITHUB_ENV
           echo "KEY_PASSWORD=$KEY_PASSWORD" >> $GITHUB_ENV
 
+      - name: Accept Android SDK licenses
+        run: yes | "$FLUTTER_ROOT/bin/flutter" doctor --android-licenses || true
+
       - name: Get dependencies
         working-directory: mobile
         run: |
