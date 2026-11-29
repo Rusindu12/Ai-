@@ -1,4 +1,4 @@
-# NOVA AI Android APK CI — proven working configuration
+name: Build NOVA AI Android APK
 
 on:
   push:
@@ -78,7 +78,8 @@ jobs:
           FLUTTER_ROOT: ${{ env.FLUTTER_ROOT }}
         run: |
           touch build.log
-          set -o pipefail && flutter build apk --release 2>&1 | tee build.log
+          flutter build apk --release 2>&1 | tee build.log
+          exit ${PIPESTATUS[0]}
 
       - name: Upload build log (always)
         if: always()
