@@ -90,7 +90,7 @@ jobs:
           EXIT_CODE=${PIPESTATUS[0]}
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::error::Gradle build failed with exit code $EXIT_CODE"
-            tail -100 build.log 2>/dev/null | while IFS= read -r line; do
+            grep -iE "error:|Error:|Caused by|What went wrong|Could not|Cannot|failed|FAILED|exception|Must provide|source directory" build.log 2>/dev/null | head -30 | while IFS= read -r line; do
               echo "::error::${line}"
             done
           fi
