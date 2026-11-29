@@ -84,9 +84,10 @@ jobs:
           touch build.log
           flutter build apk --release --verbose 2>&1 | tee build.log
           EXIT_CODE=${PIPESTATUS[0]}
+          echo "EXIT_CODE=$EXIT_CODE" >> $GITHUB_ENV
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::error::Flutter build APK failed with exit code $EXIT_CODE"
-            grep -iE "compileFlutter|could not create|Exception|Caused by|error:|Error:|FAILED|Cannot|unable|No such|Missing" build.log 2>/dev/null | head -40 | while IFS= read -r line; do
+            tail -150 build.log 2>/dev/null | while IFS= read -r line; do
               echo "::error::${line}"
             done
           fi
