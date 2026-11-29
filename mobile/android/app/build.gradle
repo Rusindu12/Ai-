@@ -40,9 +40,9 @@ android {
     signingConfigs {
         release {
             storeFile keystoreFile
-            storePassword keystorePassword
-            keyAlias keyAlias
-            keyPassword keyPassword
+            storePassword = keystorePassword
+            keyAlias = keyAlias
+            keyPassword = keyPassword
         }
     }
     buildTypes {
