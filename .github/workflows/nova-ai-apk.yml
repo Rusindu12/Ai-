@@ -82,7 +82,7 @@ jobs:
           EXIT_CODE=${PIPESTATUS[0]}
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::error::Flutter build APK failed with exit code $EXIT_CODE"
-            grep -iE "compileFlutterBuildRelease|could not create task|flutter build|dart|AOT|snapshot|Cannot|error:|Error:" build.log 2>/dev/null | head -30 | while IFS= read -r line; do
+            grep -iE "compileFlutter|could not create|Exception|Caused by|flutter build|Dart|AOT|snapshot|error|Error|FAILED|fail" build.log 2>/dev/null | head -40 | while IFS= read -r line; do
               echo "::error::${line}"
             done
           fi
