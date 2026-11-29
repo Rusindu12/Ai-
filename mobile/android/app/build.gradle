@@ -16,7 +16,7 @@ def keyPassword = System.env.KEY_PASSWORD ?: ''
 def keyAlias = System.env.KEY_ALIAS ?: 'upload'
 
 def versionName = '1.0.0'
-def versionCode = 1
+def appVersionCode = 1
 
 android {
     namespace 'com.nova_ai.app'
@@ -34,7 +34,7 @@ android {
         applicationId 'com.nova_ai.app'
         minSdkVersion flutter.minSdkVersion
         targetSdkVersion flutter.targetSdkVersion
-        versionCode versionCode
+        versionCode appVersionCode
         versionName versionName
     }
     signingConfigs {
