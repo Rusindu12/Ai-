@@ -69,4 +69,10 @@ jobs:
           FLUTTER_ROOT: ${{ env.FLUTTER_ROOT }}
         run: |
           touch build.log
-          flutter build apk --release 2>&1 | tee build.log
+          set -o pipefail && flutter build apk --release 2>&1 | tee build.log
+
+      - name: Locate APK
+        id: locate
+        run: |
+          APK=$(ls build/app/outputs/flutter-apk/app-release.apk | head -1)
+          echo "APK_PATH=$APK" >> $GITHUB_OUTPUT
