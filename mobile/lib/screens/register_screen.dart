@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:nova_ai/providers/auth_provider.dart';
 import 'package:nova_ai/theme/app_theme.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
-
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
@@ -17,12 +14,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _loading = false;
 
   Future<void> _submit() async {
-    final auth = context.read<AuthProvider>();
+    final auth = AppProvider.of(context).auth;
     setState(() => _loading = true);
     final ok = await auth.register(_name.text.trim(), _email.text.trim(), _pass.text.trim());
     setState(() => _loading = false);
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(auth.error ?? 'Registration failed')));
+    if (!ok) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(auth.error ?? 'Registration failed')));
     } else if (mounted) {
       Navigator.pushReplacementNamed(context, '/dashboard');
     }
@@ -54,7 +51,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 height: 52,
                 child: ElevatedButton(
                   onPressed: _loading ? null : _submit,
-                  child: _loading ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Create account', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  child: _loading
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      : const Text('Create account', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
               const SizedBox(height: 20),

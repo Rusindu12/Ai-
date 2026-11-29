@@ -13,28 +13,17 @@ import 'package:nova_ai/screens/settings_screen.dart';
 class RouteGenerator {
   static Route<dynamic> generate(RouteSettings settings) {
     switch (settings.name) {
-      case '/':
-        return MaterialPageRoute(builder: (_) => const SplashScreen());
-      case '/login':
-        return MaterialPageRoute(builder: (_) => const LoginScreen());
-      case '/register':
-        return MaterialPageRoute(builder: (_) => const RegisterScreen());
-      case '/dashboard':
-        return MaterialPageRoute(builder: (_) => const DashboardScreen());
-      case '/chat':
-        return MaterialPageRoute(builder: (_) => const ChatScreen());
-      case '/billing':
-        return MaterialPageRoute(builder: (_) => const BillingScreen());
-      case '/assets':
-        return MaterialPageRoute(builder: (_) => const AssetsScreen());
-      case '/admin':
-        return MaterialPageRoute(builder: (_) => const AdminScreen());
-      case '/profile':
-        return MaterialPageRoute(builder: (_) => const ProfileScreen());
-      case '/settings':
-        return MaterialPageRoute(builder: (_) => const SettingsScreen());
-      default:
-        return MaterialPageRoute(builder: (_) => const SplashScreen());
+      case '/': return MaterialPageRoute(builder: (_) => const SplashScreen());
+      case '/login': return MaterialPageRoute(builder: (_) => const LoginScreen());
+      case '/register': return MaterialPageRoute(builder: (_) => const RegisterScreen());
+      case '/dashboard': return MaterialPageRoute(builder: (_) => const DashboardScreen());
+      case '/chat': return MaterialPageRoute(builder: (_) => const ChatScreen());
+      case '/billing': return MaterialPageRoute(builder: (_) => const BillingScreen());
+      case '/assets': return MaterialPageRoute(builder: (_) => const AssetsScreen());
+      case '/admin': return MaterialPageRoute(builder: (_) => const AdminScreen());
+      case '/profile': return MaterialPageRoute(builder: (_) => const ProfileScreen());
+      case '/settings': return MaterialPageRoute(builder: (_) => const SettingsScreen());
+      default: return MaterialPageRoute(builder: (_) => const SplashScreen());
     }
   }
 }

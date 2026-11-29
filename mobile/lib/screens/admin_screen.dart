@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:nova_ai/providers/auth_provider.dart';
-import 'package:nova_ai/services/api_service.dart';
 import 'package:nova_ai/theme/app_theme.dart';
+import 'package:nova_ai/services/api_service.dart';
+import 'package:nova_ai/router.dart';
 
 class AdminScreen extends StatefulWidget {
   const AdminScreen({super.key});
-
   @override
   State<AdminScreen> createState() => _AdminScreenState();
 }
@@ -23,11 +21,16 @@ class _AdminScreenState extends State<AdminScreen> {
   }
 
   Future<void> _load() async {
-    final auth = context.read<AuthProvider>();
+    final auth = AppProvider.of(context).auth;
     try {
-      final dash = await ApiService.get('/admin/finance/dashboard', token: auth.token);
-      final us = await ApiService.get('/admin/users', token: auth.token);
-      setState(() { _dashboard = dash; _users = (us['users'] ?? us ?? <Map>[]) as List; });
+      final [dash, us] = await Future.wait([
+        ApiService.get('/admin/finance/dashboard', token: auth.token),
+        ApiService.get('/admin/users', token: auth.token),
+      ]);
+      setState(() {
+        _dashboard = dash;
+        _users = (us['users'] ?? us ?? <Map>[]) as List;
+      });
     } catch (_) {}
     setState(() => _loading = false);
   }

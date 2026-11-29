@@ -1,21 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:nova_ai/providers/auth_provider.dart';
-import 'package:nova_ai/providers/theme_provider.dart';
 import 'package:nova_ai/theme/app_theme.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
-
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  bool _mfa = false;
+
   @override
   Widget build(BuildContext context) {
-    final theme = context.watch<ThemeProvider>();
-    final auth = context.watch<AuthProvider>();
+    final theme = AppProvider.of(context).theme;
+    final auth = AppProvider.of(context).auth;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('Settings')),
@@ -66,7 +64,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade50, foregroundColor: Colors.red),
-                onPressed: () async { await auth.logout(); if (mounted) Navigator.pushReplacementNamed(context, '/login'); },
+                onPressed: () async {
+                  await auth.logout();
+                  if (mounted) Navigator.pushReplacementNamed(context, '/login');
+                },
                 child: const Text('Sign out'),
               ),
             ),

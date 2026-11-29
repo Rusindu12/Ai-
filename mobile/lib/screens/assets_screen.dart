@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:nova_ai/providers/auth_provider.dart';
-import 'package:nova_ai/services/api_service.dart';
 import 'package:nova_ai/theme/app_theme.dart';
+import 'package:nova_ai/services/api_service.dart';
+import 'package:nova_ai/router.dart';
 
 class AssetsScreen extends StatefulWidget {
   const AssetsScreen({super.key});
-
   @override
   State<AssetsScreen> createState() => _AssetsScreenState();
 }
@@ -22,7 +20,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
   }
 
   Future<void> _load() async {
-    final auth = context.read<AuthProvider>();
+    final auth = AppProvider.of(context).auth;
     try {
       final res = await ApiService.assets(auth.token!);
       setState(() => _assets = (res['assets'] ?? res ?? <Map>[]) as List);
