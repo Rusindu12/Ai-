@@ -88,6 +88,15 @@ jobs:
           fi
           exit $EXIT_CODE
 
+      - name: Upload build log (always)
+        if: always()
+        working-directory: mobile
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+
       - name: Locate APK
         id: locate
         if: success()
