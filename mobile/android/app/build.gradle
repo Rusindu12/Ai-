@@ -35,7 +35,7 @@ android {
         minSdkVersion flutter.minSdkVersion
         targetSdkVersion flutter.targetSdkVersion
         versionCode appVersionCode
-        versionName versionName
+        versionName = versionName
     }
     signingConfigs {
         release {
