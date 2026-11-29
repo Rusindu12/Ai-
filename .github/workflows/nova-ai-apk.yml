@@ -88,15 +88,6 @@ jobs:
           fi
           exit $EXIT_CODE
 
-      - name: Upload build log (always)
-        if: always()
-        working-directory: mobile
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: build.log
-          if-no-files-found: ignore
-
       - name: Locate APK
         id: locate
         if: success()
@@ -110,12 +101,4 @@ jobs:
           cp "${{ steps.locate.outputs.APK_PATH }}" NOVA-AI.apk
           sha256sum NOVA-AI.apk | tee NOVA-AI.apk.sha256
 
-      - name: Upload APK artifact
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: NOVA-AI-apk
-          path: |
-            NOVA-AI.apk
-            NOVA-AI.apk.sha256
-          if-no-files-found: error
+
