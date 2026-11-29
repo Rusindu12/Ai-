@@ -1,0 +1,19 @@
+name: Test Minimal APK
+
+on:
+  push:
+    branches: [arena/5159f520-ai]
+    paths:
+      - ".github/workflows/test-minimal.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Hello
+        run: echo "hello world"
