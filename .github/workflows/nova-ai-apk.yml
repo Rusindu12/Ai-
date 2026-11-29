@@ -81,9 +81,11 @@ jobs:
       - name: Configure Flutter SDK path for Gradle
         run: |
           FLUTTER_DIR="$(dirname "$(dirname "$(command -v flutter)")")"
+          if [ -z "$FLUTTER_DIR" ] || [ "$FLUTTER_DIR" = "/" ]; then FLUTTER_DIR="$HOME/flutter"; fi
           echo "flutter.sdk=$FLUTTER_DIR" > mobile/android/local.properties
           echo "FLUTTER_ROOT=$FLUTTER_DIR" >> $GITHUB_ENV
           cat mobile/android/local.properties
+        || true
 
       - name: Build release APK
         working-directory: mobile
