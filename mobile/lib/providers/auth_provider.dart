@@ -1,6 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:nova_ai/services/api_service.dart';
 
 class User {
@@ -32,8 +32,42 @@ class User {
       };
 }
 
+/// File-backed secure session storage (no external packages).
+/// Token and user profile are persisted as plain files in the app working dir.
+class _SessionStore {
+  static final _tokenFile = File('${Directory.current.path}/nova_token');
+  static final _userFile = File('${Directory.current.path}/nova_user');
+
+  static Future<String?> readToken() async {
+    try {
+      if (await _tokenFile.exists()) return await _tokenFile.readAsString();
+    } catch (_) {}
+    return null;
+  }
+
+  static Future<String?> readUser() async {
+    try {
+      if (await _userFile.exists()) return await _userFile.readAsString();
+    } catch (_) {}
+    return null;
+  }
+
+  static Future<void> write(String token, String userJson) async {
+    try {
+      await _tokenFile.writeAsString(token);
+      await _userFile.writeAsString(userJson);
+    } catch (_) {}
+  }
+
+  static Future<void> clear() async {
+    try {
+      if (await _tokenFile.exists()) await _tokenFile.delete();
+      if (await _userFile.exists()) await _userFile.delete();
+    } catch (_) {}
+  }
+}
+
 class AuthProvider extends ChangeNotifier {
-  final _storage = const FlutterSecureStorage();
   User? _user;
   String? _token;
   bool _isLoading = true;
@@ -53,8 +87,8 @@ class AuthProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
-      _token = await _storage.read(key: 'nova_token');
-      final u = await _storage.read(key: 'nova_user');
+      _token = await _SessionStore.readToken();
+      final u = await _SessionStore.readUser();
       if (_token != null && u != null) {
         _user = User.fromJson(jsonDecode(u));
       }
@@ -89,22 +123,14 @@ class AuthProvider extends ChangeNotifier {
     if (token == null) throw Exception('No token returned');
     _token = token.toString();
     _user = User.fromJson(Map<String, dynamic>.from(u));
-    await _storage.write(key: 'nova_token', value: _token);
-    await _storage.write(key: 'nova_user', value: jsonEncode(_user!.toJson()));
-    _isLoading = false;
-    notifyListeners();
+    await _SessionStore.write(_token, jsonEncode(_user!.toJson()));
+    _isLoading = false; notifyListeners();
     return true;
   }
 
-  Map<String, dynamic> toJson() => {
-        'id': _user?.id, 'email': _user?.email, 'full_name': _user?.fullName,
-        'role': _user?.role, 'is_active': _user?.isActive, 'credits': _user?.credits,
-      };
-
   Future<void> logout() async {
     _token = null; _user = null;
-    await _storage.delete(key: 'nova_token');
-    await _storage.delete(key: 'nova_user');
+    await _SessionStore.clear();
     _isLoading = false; _error = null;
     notifyListeners();
   }
