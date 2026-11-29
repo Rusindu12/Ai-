@@ -74,7 +74,11 @@ jobs:
         working-directory: mobile
         run: flutter doctor -v
 
-      - name: Build release APK
+      - name: Compile Dart to AOT snapshots
+        working-directory: mobile
+        run: flutter build aot --release --verbose 2>&1 | tee build-aot.log
+
+      - name: Build release APK (Gradle)
         working-directory: mobile
         env:
           KEYSTORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
@@ -87,7 +91,7 @@ jobs:
           echo "EXIT_CODE=$EXIT_CODE" >> $GITHUB_ENV
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::error::Flutter build APK failed with exit code $EXIT_CODE"
-            grep -iE "exception|caused by|error:|Error:|Cannot|unable|No such|Missing|fail|FAIL|invalid|problem" build.log 2>/dev/null | head -50 | while IFS= read -r line; do
+            grep -iE "exception|caused by|error:|Error:|Cannot|unable|No such|Missing|fail|FAIL|invalid|problem|Resource missing" build.log 2>/dev/null | head -30 | while IFS= read -r line; do
               echo "::error::${line}"
             done
           fi
