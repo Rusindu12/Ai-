@@ -79,13 +79,11 @@ jobs:
         run: |
           touch build.log
           flutter build apk --release 2>&1 | tee build.log
-          exit ${PIPESTATUS[0]}
-
-      - name: Upload build log (always)
-        if: always()
-        working-directory: mobile
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: build.log
-          if-no-files-found: ignore
+          EXIT_CODE=${PIPESTATUS[0]}
+          if [ $EXIT_CODE -ne 0 ]; then
+            echo "::error::Flutter build APK failed with exit code $EXIT_CODE"
+            tail -40 build.log | while IFS= read -r line; do
+              echo "::warning::${line}"
+            done
+          fi
+          exit $EXIT_CODE
